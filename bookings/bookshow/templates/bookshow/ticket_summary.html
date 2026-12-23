@@ -1,0 +1,70 @@
+{% extends 'bookshow/base.html' %}
+{% block title %}Ticket summary | CineSpot{% endblock %}
+
+{% block content %}
+<section class="booking-page">
+    <div class="booking-card booking-confirmation">
+        <p class="eyebrow">TICKET SUMMARY</p>
+        <h1>Your seats are reserved.</h1>
+        <p class="register-intro">Review your booking details before payment.</p>
+        {% if booking.screening %}
+            <section class="promo-code-box" aria-label="Promo code">
+                {% if booking.promo_code_text %}
+                    <div class="promo-applied">
+                        <div>
+                            <strong>{{ booking.promo_code_text }}</strong>
+                            <span>{{ booking.discount_percent }}% discount applied</span>
+                        </div>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="promo_action" value="remove">
+                            <button class="promo-remove" type="submit">Remove</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <form class="promo-code-form" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="promo_action" value="apply">
+                        <label for="promo-code-input">Have a promo code?</label>
+                        <div class="promo-code-controls">
+                            <input id="promo-code-input" name="promo_code" type="text" maxlength="40" autocomplete="off" placeholder="Enter code" required>
+                            <button class="button button-outline" type="submit">Apply code</button>
+                        </div>
+                    </form>
+                {% endif %}
+            </section>
+        {% endif %}
+        <dl class="booking-summary">
+            <div><dt>Name</dt><dd>{{ customer_name }}</dd></div>
+            <div><dt>Movie</dt><dd>{{ booking.movie_title }}</dd></div>
+            <div>
+                <dt>Seats</dt>
+                <dd class="summary-seats">
+                    {% for seat in booking.seats.all %}
+                        <span>{{ seat.seat_number }} · ₹{{ seat.fare }}</span>
+                    {% endfor %}
+                </dd>
+            </div>
+            <div>
+                <dt>Showtime</dt>
+                <dd>{% if booking.screening %}{{ booking.screening.show_time|time:'g:i A' }}{% else %}{{ booking.get_show_time_display }}{% endif %}</dd>
+            </div>
+            <div><dt>Date</dt><dd>{{ booking.show_date|date:'F j, Y' }}</dd></div>
+            {% if booking.screening %}
+                <div><dt>Theater</dt><dd>{{ booking.screening.theater.name }}</dd></div>
+                <div><dt>Location</dt><dd>{{ booking.screening.theater.location }} · {{ booking.screening.screen_name }}</dd></div>
+            {% endif %}
+            <div><dt>Day</dt><dd>{{ booking.show_date|date:'l' }}</dd></div>
+            <div class="summary-subtotal"><dt>Subtotal</dt><dd>₹{{ total_fare }}</dd></div>
+            {% if booking.promo_code_text %}
+                <div class="summary-discount"><dt>Discount ({{ booking.discount_percent }}%)</dt><dd>− ₹{{ booking.discount_amount|floatformat:2 }}</dd></div>
+            {% endif %}
+            <div class="summary-total"><dt>Total amount</dt><dd>₹{{ payable_total|floatformat:2 }}</dd></div>
+        </dl>
+        <a class="button button-primary payment-button" href="{% url 'pay_booking' booking.pk %}">
+            Pay ₹{{ payable_total|floatformat:2 }} <span aria-hidden="true">→</span>
+        </a>
+        <p class="booking-reference">Booking reference #{{ booking.pk }}</p>
+    </div>
+</section>
+{% endblock %}

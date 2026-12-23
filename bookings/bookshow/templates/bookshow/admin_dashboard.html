@@ -1,0 +1,93 @@
+{% extends 'bookshow/admin_base.html' %}
+{% block title %}Dashboard | CineSpot Admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<section class="admin-stats" aria-label="Site overview">
+    <a class="admin-stat" href="{% url 'admin_movies' %}">
+        <span>Movies</span><strong>{{ movie_count }}</strong>
+    </a>
+    <a class="admin-stat" href="{% url 'admin_theaters' %}">
+        <span>Theaters</span><strong>{{ theater_count }}</strong>
+    </a>
+    <a class="admin-stat" href="{% url 'admin_screenings' %}">
+        <span>Screenings</span><strong>{{ screening_count }}</strong>
+    </a>
+    <a class="admin-stat" href="{% url 'admin_bookings' %}">
+        <span>Bookings</span><strong>{{ booking_count }}</strong>
+    </a>
+    <a class="admin-stat" href="{% url 'admin_transactions' %}">
+        <span>Recorded revenue</span><strong>₹{{ recorded_revenue|floatformat:2 }}</strong>
+    </a>
+    <a class="admin-stat" href="{% url 'admin_promo_codes' %}">
+        <span>Promo codes</span><strong>{{ promo_code_count }}</strong>
+    </a>
+    <a class="admin-stat" href="{% url 'admin_users' %}">
+        <span>Users</span><strong>{{ user_count }}</strong>
+    </a>
+</section>
+
+<section class="admin-panel">
+    <div class="admin-panel-heading">
+        <div>
+            <p class="eyebrow">PAYMENTS</p>
+            <h2>Recent transactions</h2>
+        </div>
+        <a class="button button-outline" href="{% url 'admin_transactions' %}">View all</a>
+    </div>
+    {% if recent_payments %}
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr><th>Booking</th><th>Customer</th><th>Movie</th><th>Type</th><th>Amount</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                    {% for payment in recent_payments %}
+                        <tr>
+                            <td>#{{ payment.booking_reference }}</td>
+                            <td>{{ payment.customer_name }}</td>
+                            <td>{{ payment.movie_title }}</td>
+                            <td>Incoming</td>
+                            <td>₹{{ payment.amount|floatformat:2 }}</td>
+                            <td>{{ payment.paid_at|date:"M j, Y, g:i a" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="admin-empty"><h3>No transactions yet</h3><p>Customer checkout payments will appear here.</p></div>
+    {% endif %}
+</section>
+
+<section class="admin-panel">
+    <div class="admin-panel-heading">
+        <div>
+            <p class="eyebrow">LATEST ACTIVITY</p>
+            <h2>Recent bookings</h2>
+        </div>
+        <a class="button button-outline" href="{% url 'admin_bookings' %}">View all</a>
+    </div>
+    {% if recent_bookings %}
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr><th>Booking</th><th>Customer</th><th>Movie</th><th>Show</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                    {% for booking in recent_bookings %}
+                        <tr>
+                            <td>#{{ booking.pk }}</td>
+                            <td>{{ booking.user.username|default:"Guest" }}</td>
+                            <td>{{ booking.movie_title }}</td>
+                            <td>{{ booking.show_date }} · {{ booking.get_show_time_display }}</td>
+                            <td>₹{{ booking.total_fare|floatformat:2 }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="admin-empty"><h3>No bookings yet</h3><p>User bookings will appear here.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

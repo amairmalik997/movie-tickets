@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}CineSpot Admin{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'bookshow/styles.css' %}?v=20261222f">
+</head>
+<body class="admin-body">
+    <aside class="admin-sidebar">
+        <a class="brand admin-brand" href="{% url 'admin_dashboard' %}">
+            <span class="brand-mark" aria-hidden="true">▶</span>
+            <span>CINE<span class="brand-accent">SPOT</span></span>
+        </a>
+        <p class="admin-label">Administration</p>
+        <nav class="admin-nav" aria-label="Admin navigation">
+            <a class="{% if active_section == 'dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}">Dashboard</a>
+            <a class="{% if active_section == 'transactions' %}active{% endif %}" href="{% url 'admin_transactions' %}">Transactions</a>
+            <a class="{% if active_section == 'movies' %}active{% endif %}" href="{% url 'admin_movies' %}">Movies</a>
+            <a class="{% if active_section == 'theaters' %}active{% endif %}" href="{% url 'admin_theaters' %}">Theaters</a>
+            <a class="{% if active_section == 'screenings' %}active{% endif %}" href="{% url 'admin_screenings' %}">Screenings</a>
+            <a class="{% if active_section == 'bookings' %}active{% endif %}" href="{% url 'admin_bookings' %}">Bookings</a>
+            <a class="{% if active_section == 'promo_codes' %}active{% endif %}" href="{% url 'admin_promo_codes' %}">Promo Codes</a>
+            <a class="{% if active_section == 'users' %}active{% endif %}" href="{% url 'admin_users' %}">Users</a>
+        </nav>
+        <div class="admin-sidebar-footer">
+            <a href="{% url 'home' %}">View website</a>
+            <form action="{% url 'logout' %}" method="post" onsubmit="return confirm('Are you sure you want to log out?');">
+                {% csrf_token %}
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+    </aside>
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div>
+                <p class="admin-eyebrow">CINESPOT CONTROL PANEL</p>
+                <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+            </div>
+            <div class="admin-account">
+                <span>{{ user.username }}</span>
+                <strong>Superuser</strong>
+            </div>
+        </header>
+        {% if messages %}
+            <div class="flash-messages admin-flash" role="status">
+                {% for message in messages %}
+                    <p class="flash-message">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends 'bookshow/base.html' %}
+{% block title %}Payment | CineSpot{% endblock %}
+
+{% block content %}
+<section class="booking-page">
+    <div class="booking-card">
+        <h1>Done!</h1>
+        <p class="register-intro">Your booking is confirmed.</p>
+        <div class="payment-actions">
+            <a class="button button-primary" href="{% url 'home' %}">Go to home <span aria-hidden="true">→</span></a>
+        </div>
+    </div>
+</section>
+{% endblock %}

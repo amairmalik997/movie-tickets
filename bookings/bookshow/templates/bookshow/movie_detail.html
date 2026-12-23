@@ -1,0 +1,31 @@
+{% extends 'bookshow/base.html' %}
+{% block title %}{{ movie.title }} | CineSpot{% endblock %}
+
+{% block content %}
+<section class="detail-page">
+    <a class="back-link" href="{% url 'home' %}">← Back to movies</a>
+    <article class="detail-card">
+        <div class="detail-poster-column">
+            <img class="detail-poster" src="{{ movie.poster }}" alt="Poster for {{ movie.title }}">
+            <a class="button button-primary poster-book-button" href="{% url 'book_ticket' movie.slug %}">Book tickets <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="detail-copy">
+            <p class="eyebrow">TITLE DETAILS</p>
+            <h1>{{ movie.title }}</h1>
+            <p class="detail-meta">{{ movie.genre }} <span>·</span> {{ movie.year }} <span>·</span> {{ movie.duration }}</p>
+            <p class="detail-description">{{ movie.description }}</p>
+            <section class="cast-details" aria-label="Cast information">
+                <div>
+                    <h2>Leads</h2>
+                    <p>{{ movie.leads }}</p>
+                </div>
+                <div>
+                    <h2>Cast</h2>
+                    <p>{{ movie.cast }}</p>
+                </div>
+            </section>
+            <a class="text-link detail-browse-link" href="{% url 'home' %}">Browse movies <span aria-hidden="true">→</span></a>
+        </div>
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'bookshow/base.html' %}
+{% block title %}Book {{ movie.title }} | CineSpot{% endblock %}
+
+{% block content %}
+<section class="booking-page">
+    <a class="back-link" href="{% url 'movie_detail' movie.slug %}">← Back to {{ movie.title }}</a>
+    <div class="booking-card">
+        <p class="eyebrow">YOUR NEXT MOVIE NIGHT</p>
+        <h1>Choose a theater and showtime</h1>
+        <p class="booking-movie-title">{{ movie.title }}</p>
+
+        {% if available_dates %}
+            <section class="screening-calendar" aria-labelledby="calendar-heading">
+                <h2 id="calendar-heading">Select a date</h2>
+                <div class="calendar-month-heading">
+                    {% if previous_month %}
+                        <a href="?month={{ previous_month|date:'Y-m' }}" aria-label="Previous month">←</a>
+                    {% else %}
+                        <span aria-hidden="true"></span>
+                    {% endif %}
+                    <h3>{{ calendar_month|date:'F Y' }}</h3>
+                    {% if next_month %}
+                        <a href="?month={{ next_month|date:'Y-m' }}" aria-label="Next month">→</a>
+                    {% else %}
+                        <span aria-hidden="true"></span>
+                    {% endif %}
+                </div>
+                <table class="booking-calendar">
+                    <caption class="sr-only">Available show dates for {{ calendar_month|date:'F Y' }}</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Sun</th>
+                            <th scope="col">Mon</th>
+                            <th scope="col">Tue</th>
+                            <th scope="col">Wed</th>
+                            <th scope="col">Thu</th>
+                            <th scope="col">Fri</th>
+                            <th scope="col">Sat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for week in calendar_weeks %}
+                            <tr>
+                                {% for day in week %}
+                                    <td>
+                                        {% if day %}
+                                            {% if day.is_available %}
+                                                <a
+                                                    class="calendar-day{% if day.is_selected %} calendar-day-selected{% endif %}"
+                                                    href="?date={{ day.date|date:'Y-m-d' }}"
+                                                    aria-label="{{ day.date|date:'l, F j, Y' }} - showtimes available"
+                                                    {% if day.is_selected %}aria-current="date"{% endif %}
+                                                >
+                                                    {{ day.date|date:'j' }}
+                                                    <span class="calendar-show-dot" aria-hidden="true"></span>
+                                                </a>
+                                            {% else %}
+                                                <span class="calendar-day calendar-day-unavailable" aria-disabled="true">
+                                                    {{ day.date|date:'j' }}
+                                                </span>
+                                            {% endif %}
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+            {% if form.errors %}
+                <p class="form-error" role="alert">That showtime is no longer available. Please choose another one.</p>
+            {% endif %}
+            {% if screenings %}
+                <form method="post" class="showtime-selection-form">
+                    {% csrf_token %}
+                    <div class="form-field">
+                        <label for="id_screening">Choose theater and showtime</label>
+                        <select id="id_screening" class="showtime-select" name="screening" required>
+                            <option value="">Select a theater and showtime</option>
+                            {% regroup screenings by theater as theater_groups %}
+                            {% for theater_group in theater_groups %}
+                                <optgroup label="{{ theater_group.grouper.name }} · {{ theater_group.grouper.location }}">
+                                    {% for screening in theater_group.list %}
+                                        <option value="{{ screening.pk }}">{{ screening.show_time|time:'g:i A' }} · {{ screening.screen_name }}</option>
+                                    {% endfor %}
+                                </optgroup>
+                            {% endfor %}
+                        </select>
+                        {% for error in form.screening.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                    </div>
+                    <button class="button button-primary register-submit" type="submit">Continue to seats <span aria-hidden="true">→</span></button>
+                </form>
+            {% else %}
+                <p class="no-screenings">There are no upcoming shows for this date.</p>
+            {% endif %}
+        {% else %}
+            <p class="no-screenings">There are no upcoming shows for this movie yet. Please check back later.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

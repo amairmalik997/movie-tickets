@@ -1,0 +1,93 @@
+{% extends 'bookshow/admin_base.html' %}
+{% block title %}Create multiple promo codes | CineSpot Admin{% endblock %}
+{% block page_title %}Create multiple promo codes{% endblock %}
+{% block content %}
+<section class="admin-panel admin-form-panel promo-bulk-panel">
+    <div class="admin-panel-heading">
+        <div>
+            <p class="eyebrow">BULK PROMO SETUP</p>
+            <h2>Multiple codes per movie</h2>
+            <p class="form-help">Each code belongs to one movie. Add separate rows for different discounts, minimum totals, or codes for the same movie.</p>
+        </div>
+        <a class="text-link" href="{% url 'admin_promo_codes' %}">Cancel</a>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        {{ formset.management_form }}
+        {% if formset.non_form_errors %}
+            <div class="promo-bulk-errors">
+                {% for error in formset.non_form_errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        <div class="promo-bulk-rows" id="promo-bulk-rows">
+            {% for form in formset %}
+                <fieldset class="promo-code-bulk-row">
+                    <legend>Promo code {{ forloop.counter }}</legend>
+                    {% for field in form %}
+                        <div class="form-field{% if field.name == 'screenings' %} promo-screenings-field{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="form-help">{{ field.help_text }}</p>{% endif %}
+                            {% for error in field.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                        </div>
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                </fieldset>
+            {% endfor %}
+        </div>
+        <template id="empty-promo-form">
+            <fieldset class="promo-code-bulk-row">
+                <legend>Promo code</legend>
+                {% for field in formset.empty_form %}
+                    <div class="form-field{% if field.name == 'screenings' %} promo-screenings-field{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<p class="form-help">{{ field.help_text }}</p>{% endif %}
+                    </div>
+                {% endfor %}
+            </fieldset>
+        </template>
+        <div class="promo-bulk-actions">
+            <button class="button button-outline" id="add-promo-row" type="button">+ Add another code</button>
+            <button class="button button-primary" type="submit">Create promo codes</button>
+        </div>
+    </form>
+</section>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const rowsContainer = document.getElementById('promo-bulk-rows');
+        const totalForms = document.getElementById('id_{{ formset.prefix }}-TOTAL_FORMS');
+        const emptyForm = document.getElementById('empty-promo-form');
+
+        function connectMovieFilter(row) {
+            const movieSelect = row.querySelector('select[name$="-movie"]');
+            const screeningOptions = Array.from(
+                row.querySelectorAll('input[name$="-screenings"][type="checkbox"]')
+            );
+            if (!movieSelect) return;
+
+            function filterScreenings() {
+                screeningOptions.forEach(function (option) {
+                    const matches = movieSelect.value
+                        && option.dataset.movieId === movieSelect.value;
+                    option.closest('label').parentElement.hidden = !matches;
+                    option.disabled = !matches;
+                    if (!matches) option.checked = false;
+                });
+            }
+
+            movieSelect.addEventListener('change', filterScreenings);
+            filterScreenings();
+        }
+
+        rowsContainer.querySelectorAll('.promo-code-bulk-row').forEach(connectMovieFilter);
+        document.getElementById('add-promo-row').addEventListener('click', function () {
+            const index = Number(totalForms.value);
+            const html = emptyForm.innerHTML.replace(/__prefix__/g, String(index));
+            rowsContainer.insertAdjacentHTML('beforeend', html);
+            totalForms.value = String(index + 1);
+            connectMovieFilter(rowsContainer.lastElementChild);
+        });
+    });
+</script>
+{% endblock %}

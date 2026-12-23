@@ -1,0 +1,59 @@
+{% extends 'bookshow/admin_base.html' %}
+{% block title %}{{ title }} | CineSpot Admin{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="admin-panel admin-form-panel">
+    <div class="admin-panel-heading">
+        <div>
+            <p class="eyebrow">ADMIN DETAILS</p>
+            <h2>{{ title }}</h2>
+        </div>
+        {% if cancel_href %}
+            <a class="text-link" href="{{ cancel_href }}">Cancel</a>
+        {% else %}
+            <a class="text-link" href="{% url cancel_url %}">Cancel</a>
+        {% endif %}
+    </div>
+    <form class="admin-form" method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<p class="form-help">{{ field.help_text }}</p>{% endif %}
+                {% for error in field.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        {% if form.non_field_errors %}
+            {% for error in form.non_field_errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        {% endif %}
+        <button class="button button-primary" type="submit">Save changes</button>
+    </form>
+</section>
+{% if promo_code_form %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const movieSelect = document.getElementById('id_movie');
+            const screeningsSelect = document.getElementById('id_screenings');
+            if (!movieSelect || !screeningsSelect) return;
+
+            const screeningOptions = Array.from(
+                screeningsSelect.querySelectorAll('input[type="checkbox"]')
+            );
+            function filterScreenings() {
+                const movieId = movieSelect.value;
+                screeningOptions.forEach(function (option) {
+                    const matches = movieId && option.dataset.movieId === movieId;
+                    const optionContainer = option.closest('label').parentElement;
+                    optionContainer.hidden = !matches;
+                    option.disabled = !matches;
+                    if (!matches) option.checked = false;
+                });
+            }
+
+            movieSelect.addEventListener('change', filterScreenings);
+            filterScreenings();
+        });
+    </script>
+{% endif %}
+{% endblock %}

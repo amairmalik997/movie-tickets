@@ -1,0 +1,30 @@
+{% extends 'bookshow/base.html' %}
+{% block title %}My profile | CineSpot{% endblock %}
+
+{% block content %}
+<section class="profile-page">
+    <div class="booking-card profile-card">
+        <p class="eyebrow">MY PROFILE</p>
+        <h1>{{ profile.full_name|default:user.username }}</h1>
+        <p class="register-intro">Update your account and contact details below.</p>
+        <form class="profile-form" method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <p class="form-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <p class="form-error">{{ error }}</p>
+            {% endfor %}
+            <p class="profile-member-since">Member since {{ user.date_joined|date:'F j, Y' }}</p>
+            <button class="button button-primary profile-save" type="submit">Save profile</button>
+        </form>
+        <a class="button button-outline profile-history-link" href="{% url 'booking_history' %}">Booking history <span aria-hidden="true">→</span></a>
+    </div>
+</section>
+{% endblock %}

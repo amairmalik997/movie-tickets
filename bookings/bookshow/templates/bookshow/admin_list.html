@@ -1,0 +1,40 @@
+{% extends 'bookshow/admin_base.html' %}
+{% block title %}{{ title }} | CineSpot Admin{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="admin-panel">
+    <div class="admin-panel-heading">
+        <div>
+            <p class="eyebrow">MANAGE {{ title|upper }}</p>
+            <h2>{{ title }}</h2>
+        </div>
+        <div class="admin-heading-actions">
+            {% if bulk_add_url %}<a class="button button-outline" href="{% url bulk_add_url %}">Create multiple</a>{% endif %}
+            <a class="button button-primary" href="{% url add_url %}">+ Add {{ title|slice:'-1' }}</a>
+        </div>
+    </div>
+    {% if rows %}
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}<th>Actions</th></tr></thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            {% for value in row.values %}<td>{{ value }}</td>{% endfor %}
+                            <td class="admin-actions">
+                                <a href="{% url row.edit_url row.pk %}">Edit</a>
+                                <form action="{% url row.delete_url row.pk %}" method="post" onsubmit="return confirm('Delete this {{ title|lower|slice:'-1' }}?');">
+                                    {% csrf_token %}
+                                    <button type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="admin-empty"><h3>{{ empty_message }}</h3></div>
+    {% endif %}
+</section>
+{% endblock %}

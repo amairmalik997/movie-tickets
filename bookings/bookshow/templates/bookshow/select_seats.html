@@ -1,0 +1,57 @@
+{% extends 'bookshow/base.html' %}
+{% block title %}Choose seats for {{ movie.title }} | CineSpot{% endblock %}
+
+{% block content %}
+<section class="booking-page seat-selection-page">
+    <a class="back-link" href="{% url 'book_ticket' movie.slug %}">← Change showtime</a>
+    <div class="booking-card">
+        <p class="eyebrow">SELECT YOUR SEATS</p>
+        <h1>{{ movie.title }}</h1>
+        <p class="booking-movie-title">{{ show_date|date:'F j, Y' }} <span>·</span> {{ show_time_label }}</p>
+        <p class="screening-location">{{ theater.name }} · {{ theater.location }} · {{ screen_name }}</p>
+
+        <div class="seat-legend" aria-label="Seat availability legend">
+            <span><i class="legend-dot available-dot"></i>Available</span>
+            <span><i class="legend-dot selected-dot"></i>Selected</span>
+            <span><i class="legend-dot booked-dot"></i>Booked</span>
+        </div>
+        <div class="screen-label">SCREEN</div>
+
+        <form method="post" class="seat-selection-form">
+            {% csrf_token %}
+            <input type="hidden" name="screening" value="{{ screening.pk }}">
+            {% for error in form.non_field_errors %}<p class="form-error seat-form-error">{{ error }}</p>{% endfor %}
+            {% for error in form.seats.errors %}<p class="form-error seat-form-error">{{ error }}</p>{% endfor %}
+            <div class="seat-map" role="group" aria-label="Select available seats">
+                {% for row in seat_rows %}
+                    <div class="seat-row">
+                        <span class="seat-row-label">{{ row.label }}</span>
+                        <div class="seat-row-items">
+                            {% for seat in row.seats %}
+                                {% if seat.available %}
+                                    <label class="seat-option">
+                                        <input type="checkbox" name="seats" value="{{ seat.number }}" {% if seat.number in selected_seats %}checked{% endif %}>
+                                        <span class="seat-number">{{ seat.number }}</span>
+                                        <span class="seat-fare">₹{{ seat.fare }}</span>
+                                    </label>
+                                {% else %}
+                                    <span class="seat-option seat-unavailable" aria-label="{{ seat.number }} booked">
+                                        <span class="seat-number">{{ seat.number }}</span>
+                                        <span class="seat-fare">Booked</span>
+                                    </span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="seat-price-key">
+                <span>Standard · ₹180</span>
+                <span>Premium · ₹250</span>
+                <span>Recliner · ₹350</span>
+            </div>
+            <button class="button button-primary register-submit" type="submit">Book seats <span aria-hidden="true">→</span></button>
+        </form>
+    </div>
+</section>
+{% endblock %}

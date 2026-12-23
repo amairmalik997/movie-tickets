@@ -1,0 +1,26 @@
+{% extends 'bookshow/base.html' %}
+{% block title %}Login | CineSpot{% endblock %}
+
+{% block content %}
+<section class="register-page">
+    <div class="register-card">
+        <p class="eyebrow">WELCOME BACK</p>
+        <h1>Log in</h1>
+        <p class="register-intro">Log in to explore movie details and book tickets.</p>
+        <form method="post" class="register-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next|default:'' }}">
+            {% for field in form %}
+                <div class="form-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+            {% for error in form.non_field_errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            <button class="button button-primary register-submit" type="submit">Log in <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch">New to CineSpot? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+    </div>
+</section>
+{% endblock %}

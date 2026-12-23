@@ -1,0 +1,38 @@
+{% extends 'bookshow/admin_base.html' %}
+{% block title %}Bookings | CineSpot Admin{% endblock %}
+{% block page_title %}Bookings{% endblock %}
+{% block content %}
+<section class="admin-panel">
+    <div class="admin-panel-heading">
+        <div><p class="eyebrow">BOOKING MANAGEMENT</p><h2>All bookings</h2></div>
+    </div>
+    {% if bookings %}
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>ID</th><th>Customer</th><th>Movie</th><th>Theater</th><th>Date / Time</th><th>Seats</th><th>Total</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>#{{ booking.pk }}</td>
+                            <td>{{ booking.user.username|default:"Guest" }}</td>
+                            <td>{{ booking.movie_title }}</td>
+                            <td>{{ booking.screening.theater.name|default:"—" }}</td>
+                            <td>{{ booking.show_date }} · {{ booking.get_show_time_display }}</td>
+                            <td>{% for seat in booking.seats.all %}{{ seat.seat_number }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+                            <td>₹{{ booking.total_fare|floatformat:2 }}</td>
+                            <td>
+                                <form action="{% url 'admin_booking_delete' booking.pk %}" method="post" onsubmit="return confirm('Cancel this booking?');">
+                                    {% csrf_token %}
+                                    <button class="admin-danger-button" type="submit">Cancel</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="admin-empty"><h3>No bookings found</h3><p>Customer bookings will appear here.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

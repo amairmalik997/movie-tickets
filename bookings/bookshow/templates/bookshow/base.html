@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Find your next movie night and explore films at CineSpot.">
+    <title>{% block title %}CineSpot | Movies for every mood{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'bookshow/styles.css' %}?v=20261222f">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar" aria-label="Main navigation">
+            <a class="brand" href="{% url 'home' %}" aria-label="CineSpot home">
+                <span class="brand-mark" aria-hidden="true">▶</span>
+                <span>CINE<span class="brand-accent">SPOT</span></span>
+            </a>
+            <form class="search-form" action="{% url 'home' %}" method="get" role="search">
+                <label class="sr-only" for="movie-search">Search movies</label>
+                <input id="movie-search" type="search" name="q" placeholder="Search movies..." value="{{ query|default:'' }}">
+                <button type="submit" aria-label="Search">⌕</button>
+            </form>
+            <div class="nav-links">
+                {% if user.is_authenticated %}
+                    {% if user.is_superuser %}
+                        <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+                    {% endif %}
+                    <a href="{% url 'about' %}">About</a>
+                    <a class="nav-user" href="{% url 'profile' %}">{{ user.username }}</a>
+                    <form class="logout-form" action="{% url 'logout' %}" method="post" onsubmit="return confirm('Are you sure you want to log out?');">
+                        {% csrf_token %}
+                        <button class="logout-button" type="submit">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'register' %}">Register</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    <main>
+        {% if messages %}
+            <div class="flash-messages" role="status">
+                {% for message in messages %}
+                    <p class="flash-message">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+        <a class="brand footer-brand" href="{% url 'home' %}">
+            <span class="brand-mark" aria-hidden="true">▶</span>
+            <span>CINE<span class="brand-accent">SPOT</span></span>
+        </a>
+        <p>Your next great movie night starts here.</p>
+    </footer>
+</body>
+</html>

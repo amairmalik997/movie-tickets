@@ -1,0 +1,32 @@
+{% extends 'bookshow/admin_base.html' %}
+{% block title %}Users | CineSpot Admin{% endblock %}
+{% block page_title %}Users{% endblock %}
+{% block content %}
+<section class="admin-panel">
+    <div class="admin-panel-heading">
+        <div><p class="eyebrow">REGISTERED ACCOUNTS</p><h2>Users</h2></div>
+    </div>
+    {% if users %}
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Mobile</th><th>City</th><th>Joined</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for account in users %}
+                        <tr>
+                            <td>{{ account.username }}</td>
+                            <td>{{ account.profile.full_name|default:"—" }}</td>
+                            <td>{{ account.profile.email|default:account.email }}</td>
+                            <td>{{ account.profile.mobile_number|default:"—" }}</td>
+                            <td>{{ account.profile.city|default:"—" }}</td>
+                            <td>{{ account.date_joined|date:"M d, Y" }}</td>
+                            <td>{% if account.is_active %}<span class="admin-status">Active</span>{% else %}<span class="admin-status inactive">Inactive</span>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="admin-empty"><h3>No users found</h3></div>
+    {% endif %}
+</section>
+{% endblock %}

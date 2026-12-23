@@ -1,0 +1,11 @@
+{% extends 'bookshow/base.html' %}
+{% block title %}About | CineSpot{% endblock %}
+
+{% block content %}
+<section class="simple-page">
+    <p class="eyebrow">ABOUT CINESPOT</p>
+    <h1>Every great night<br><span>starts with a story.</span></h1>
+    <p>CineSpot helps movie lovers find their next favourite film. Browse the collection, explore movie details, and get ready for your next big-screen experience.</p>
+    <a class="button button-primary" href="{% url 'home' %}">Explore movies <span aria-hidden="true">→</span></a>
+</section>
+{% endblock %}
